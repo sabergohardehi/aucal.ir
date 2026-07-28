@@ -1,0 +1,22 @@
+{
+  "name": "اوکال — محاسبه‌گر قیمت طلا",
+  "short_name": "اوکال",
+  "description": "محاسبه‌گر رایگان قیمت طلای ۱۸ عیار، آب‌شده و زینتی با محاسبه مالیات ایران",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf8f3",
+  "theme_color": "#c9a227",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "utilities"],
+  "screenshots": []
+}

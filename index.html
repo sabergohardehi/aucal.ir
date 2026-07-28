@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="محاسبه‌گر رایگان قیمت طلا با API ایرانی">
+  <meta name="theme-color" content="#c9a227">
+  <title>اوکال | قیمت طلا</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo"><div class="logo-icon">⚜</div><span>اوکال</span></div>
+    <div class="header-actions">
+      <button class="icon-btn header-user-btn" id="btn-account" title="حساب کاربری">👤</button>
+      <button class="icon-btn" id="btn-help" title="راهنما">؟</button>
+      <button class="btn-refresh" id="btn-refresh" title="بروزرسانی قیمت">
+        <span class="refresh-long">بروزرسانی قیمت</span>
+        <span class="refresh-short">بروزرسانی</span>
+      </button>
+      <button class="icon-btn" id="btn-settings" title="تنظیمات">⚙</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-badge">هر گرم · ۱۸ عیار</div>
+    <div class="hero-price" id="price-18">—</div>
+    <div class="hero-unit">تومان</div>
+    <div class="hero-chips">
+      <span class="chip">۲۴ عیار: <b id="price-24">—</b></span>
+      <span class="chip">دلار: <b id="price-usd">—</b></span>
+      <span class="chip hidden" id="mesghal-row">مثقال آب‌شده: <b id="price-mesghal">—</b></span>
+    </div>
+    <p class="source-line" id="source-info"></p>
+    <p class="hint-line hidden" id="api-hint"></p>
+    <p class="hint-line hidden" id="manual-timer-hint"></p>
+  </section>
+
+  <main class="container">
+
+    <div class="card calc-card">
+      <div class="tabs">
+        <button class="tab-btn active" data-mode="buy">خرید</button>
+        <button class="tab-btn" data-mode="sell">فروش</button>
+      </div>
+
+      <div class="product-row">
+        <button class="product-btn active" data-product="melted">آب‌شده</button>
+        <button class="product-btn" data-product="jewelry">زینتی</button>
+        <button class="product-btn" data-product="coin">سکه</button>
+      </div>
+
+      <div class="input-mode-row">
+        <button class="input-mode-btn active" data-input="toman">مبلغ</button>
+        <button class="input-mode-btn" data-input="gram">وزن</button>
+        <button class="input-mode-btn hidden" data-input="count">تعداد</button>
+      </div>
+
+      <div class="input-group hidden" id="coin-row">
+        <select id="coin-type" class="select"></select>
+      </div>
+
+      <div class="input-group">
+        <div class="input-wrap large">
+          <span class="input-unit" id="input-unit-label">تومان</span>
+          <input type="text" id="main-input" inputmode="decimal" value="10000000">
+        </div>
+      </div>
+
+      <div class="input-group hidden" id="sell-fields">
+        <label class="input-label">مدت نگهداری (سال) — برای مالیات عایدی</label>
+        <select id="holding-years" class="select">
+          <option value="0.5">کمتر از ۱ سال (۳۰٪)</option>
+          <option value="1" selected>۱ تا ۲ سال (۲۰٪)</option>
+          <option value="3">بیش از ۲ سال (۱۰٪)</option>
+        </select>
+      </div>
+
+      <div class="result-box">
+        <div class="result-label" id="result-label">جمع</div>
+        <div class="result-total" id="result-total">—</div>
+        <div class="result-sub" id="result-sub"></div>
+      </div>
+
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+
+    <div class="card accordion">
+      <button class="accordion-btn">قوانین و هزینه‌های واقعی ایران (۱۴۰۴)</button>
+      <div class="accordion-body">
+        <ul class="law-list">
+          <li><b>آب‌شده:</b> اصل طلا معاف · کارمزد پلتفرم ~۰.۵٪ · بدون اجرت</li>
+          <li><b>زینتی:</b> اجرت ~۷٪ + سود فروشنده ~۷٪ · مالیات ۱۰٪ فقط روی اجرت و سود</li>
+          <li><b>سکه:</b> بدون مالیات خرید · عایدی سرمایه هنگام فروش</li>
+          <li><b>فروش:</b> کسر ۲٪ خرید طلافروشی · مالیات عایدی ۱۰–۳۰٪ · معافیت ۲۰۰ گرم/سال</li>
+        </ul>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>سرویس رایگان aucal.ir هیچ مسئولیتی در قبال قیمت‌ها و تغییر قوانین ندارن.</p>
+    <p>برگرفته از پیشرانه آغازجه</p>
+  </footer>
+
+  <!-- Guide modal (first visit cookie) -->
+  <div class="modal-overlay" id="guide-overlay"></div>
+  <div class="modal-panel guide-panel" id="guide-panel">
+    <div class="settings-header">
+      <h2>راهنمای استفاده</h2>
+      <button class="icon-btn" id="btn-close-guide">✕</button>
+    </div>
+    <div class="guide-body">
+      <h3>چطور استفاده کنم؟</h3>
+      <ol class="guide-list">
+        <li>قیمت لحظه‌ای ۱۸ عیار، ۲۴ عیار و دلار از <b>BrsApi.ir</b> دریافت می‌شود.</li>
+        <li>با دکمه <b>خرید / فروش</b> و انتخاب نوع طلا (آب‌شده، زینتی، سکه) مبلغ یا وزن را وارد کنید.</li>
+        <li>با <b>بروزرسانی قیمت</b> آخرین نرخ API را دریافت کنید.</li>
+        <li>در <b>تنظیمات ⚙</b> می‌توانید هزینه‌ها، مالیات و قیمت دستی را تغییر دهید.</li>
+      </ol>
+      <h3>قیمت دستی</h3>
+      <p class="guide-text">اگر منبع دیگری قیمت متفاوتی دارد، در تنظیمات دلار و طلای ۱۸ و ۲۴ عیار را دستی وارد کنید. با گزینه <b>موقت</b> پس از مدت مشخص قیمت‌ها از API برمی‌گردند؛ بدون آن، قیمت دستی ثابت می‌ماند.</p>
+      <h3>قوانین مهم</h3>
+      <ul class="guide-list">
+        <li>قیمت‌ها تقریبی هستند و ممکن است با بازار واقعی فرق داشته باشند.</li>
+        <li>محاسبات مالیاتی بر اساس قوانین ۱۴۰۴ است و ممکن است تغییر کند.</li>
+        <li>aucal.ir مسئولیتی در قبال قیمت‌ها و تغییر قوانین ندارد.</li>
+      </ul>
+    </div>
+    <button class="btn-primary" id="btn-guide-ok">متوجه شدم</button>
+  </div>
+
+  <!-- Auth modal -->
+  <div class="modal-overlay" id="auth-overlay"></div>
+  <div class="modal-panel" id="auth-panel">
+    <div class="settings-header">
+      <h2 id="auth-title">ورود / ثبت‌نام</h2>
+      <button class="icon-btn" id="btn-close-auth">✕</button>
+    </div>
+    <p class="auth-hint">تنظیمات شخصی فقط با ورود ذخیره می‌شود. بدون حساب، اطلاعات کاربری ذخیره نمی‌شود.</p>
+    <div id="auth-logged-in" class="hidden">
+      <p class="auth-welcome">سلام، <b id="auth-display-name"></b></p>
+      <p class="auth-email" id="auth-email"></p>
+      <button class="btn-secondary" id="btn-logout">خروج</button>
+    </div>
+    <div id="auth-forms">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth="login">ورود</button>
+        <button class="auth-tab" data-auth="signup">ثبت‌نام</button>
+      </div>
+      <div class="input-group">
+        <label class="input-label">نام (اختیاری)</label>
+        <input type="text" id="auth-name" class="text-input" placeholder="نام نمایشی">
+      </div>
+      <div class="input-group">
+        <label class="input-label">ایمیل</label>
+        <input type="email" id="auth-email-input" class="text-input" placeholder="email@example.com" dir="ltr">
+      </div>
+      <div class="input-group">
+        <label class="input-label">رمز عبور</label>
+        <input type="password" id="auth-password" class="text-input" placeholder="حداقل ۴ کاراکتر">
+      </div>
+      <p class="auth-error hidden" id="auth-error"></p>
+      <button class="btn-primary" id="btn-auth-submit">ورود</button>
+    </div>
+  </div>
+
+  <!-- Settings panel -->
+  <div class="settings-overlay" id="settings-overlay"></div>
+  <div class="settings-panel" id="settings-panel">
+    <div class="settings-header">
+      <h2>تنظیمات</h2>
+      <button class="icon-btn" id="btn-close-settings">✕</button>
+    </div>
+
+    <p class="settings-section-title">منبع قیمت — BrsApi.ir</p>
+    <div class="input-group">
+      <label class="input-label">آدرس API</label>
+      <input type="url" id="brs-endpoint" class="text-input" dir="ltr" readonly>
+    </div>
+    <label class="toggle-row">
+      <input type="checkbox" id="use-own-key">
+      <span>استفاده از کلید شخصی (قیمت دقیق‌تر)</span>
+    </label>
+    <div class="input-group" id="own-key-group">
+      <label class="input-label">کلید API شخصی شما</label>
+      <input type="text" id="own-api-key" class="text-input" dir="ltr" placeholder="کلید brsapi.ir">
+    </div>
+    <div id="api-suggestions" class="api-suggestions"></div>
+
+    <p class="settings-section-title">قیمت دستی (تومان)</p>
+    <label class="toggle-row">
+      <input type="checkbox" id="manual-prices-enabled">
+      <span>استفاده از قیمت دستی</span>
+    </label>
+    <div id="manual-prices-group" class="manual-prices-group disabled">
+      <label class="toggle-row">
+        <input type="checkbox" id="manual-prices-temporary" checked>
+        <span>موقت — بعد از مدت زمان از API بروزرسانی شود</span>
+      </label>
+      <p class="field-hint">اگر تیک موقت برداشته شود، قیمت دستی تا زمان غیرفعال‌سازی ثابت می‌ماند.</p>
+      <div class="input-group" id="manual-timer-group">
+        <label class="input-label">مدت اعتبار قیمت دستی (دقیقه)</label>
+        <div class="timer-control">
+          <input type="range" id="manual-duration-range" min="5" max="480" step="5" value="30">
+          <input type="number" id="manual-duration" class="text-input timer-input" min="1" max="1440" value="30">
+        </div>
+      </div>
+      <div class="settings-grid">
+        <label>دلار (تومان)<input type="number" id="manual-usd" class="text-input" dir="ltr" placeholder="مثلاً ۱۵۹۵۱۰"></label>
+        <label>۱۸ عیار (تومان/گرم)<input type="number" id="manual-18" class="text-input" dir="ltr" placeholder="مثلاً ۱۶۰۳۳۱۰"></label>
+        <label>۲۴ عیار (تومان/گرم)<input type="number" id="manual-24" class="text-input" dir="ltr" placeholder="مثلاً ۲۱۳۷۷۲۰"></label>
+      </div>
+    </div>
+
+    <p class="settings-section-title">هزینه‌ها و کارمزد</p>
+    <div class="settings-grid">
+      <label>اجرت زینتی ٪<input type="number" id="making-charge" value="7" step="0.1"></label>
+      <label>سود فروشنده ٪<input type="number" id="dealer-profit" value="7" step="0.1"></label>
+      <label>حق‌العمل ٪<input type="number" id="commission" value="0" step="0.1"></label>
+      <label>کارمزد آب‌شده ٪<input type="number" id="platform-fee" value="0.5" step="0.1"></label>
+      <label>کسر فروش ٪<input type="number" id="sell-spread" value="2" step="0.5"></label>
+      <label>نگهداری (سال)<input type="number" id="holding-years-set" value="1" step="0.5"></label>
+    </div>
+
+    <p class="settings-section-title">نرخ‌های مالیاتی</p>
+    <div class="settings-grid">
+      <label>مالیات ارزش افزوده ٪<input type="number" id="vat-rate" value="10" step="1"></label>
+      <label>عایدی &lt;۱ سال ٪<input type="number" id="cgt-under1" value="30" step="1"></label>
+      <label>عایدی ۱–۲ سال ٪<input type="number" id="cgt-1to2" value="20" step="1"></label>
+      <label>عایدی &gt;۲ سال ٪<input type="number" id="cgt-over2" value="10" step="1"></label>
+      <label>معافیت سالانه (گرم)<input type="number" id="exemption-grams" value="200" step="10"></label>
+      <label>بروزرسانی خودکار (دقیقه)<input type="number" id="refresh-interval" value="3" min="1" max="60"></label>
+    </div>
+
+    <button class="btn-primary" id="btn-save-settings">ذخیره و بروزرسانی</button>
+    <p class="settings-footer-hint" id="settings-save-hint">بدون ورود، تنظیمات فقط تا بستن مرورگر ذخیره می‌شود.</p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

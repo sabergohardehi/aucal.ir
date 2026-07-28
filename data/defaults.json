@@ -1,0 +1,37 @@
+{
+  "api": {
+    "provider": "brs",
+    "brsEndpoint": "https://Api.BrsApi.ir/Market/Gold_Currency.php",
+    "defaultApiKey": "BmddX6cUvfH7KusLPJUccGIB5j75JApq",
+    "useOwnKey": false,
+    "ownApiKey": "",
+    "customUrl": "",
+    "customParser": "",
+    "customEnabled": false
+  },
+  "manualPrices": {
+    "enabled": false,
+    "temporary": true,
+    "durationMinutes": 30,
+    "expiresAt": null,
+    "usdToman": null,
+    "gram18Toman": null,
+    "gram24Toman": null
+  },
+  "expenses": {
+    "makingChargePercent": 7,
+    "dealerProfitPercent": 7,
+    "commissionPercent": 0,
+    "platformFeePercent": 0.5,
+    "sellSpreadPercent": 2
+  },
+  "taxRates": {
+    "vatPercent": 10,
+    "cgtUnder1YearPercent": 30,
+    "cgt1To2YearsPercent": 20,
+    "cgtOver2YearsPercent": 10,
+    "annualExemptionGrams": 200
+  },
+  "holdingYears": 1,
+  "refreshIntervalMinutes": 3
+}
